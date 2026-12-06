@@ -1,0 +1,110 @@
+{% extends "reviews/base.html" %}
+
+{% block title %}CodeReview AI — Django Portal & Quick CSRF Audit{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Total Audits</div>
+    <div class="stat-value">{{ total_reviews }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Issues Detected</div>
+    <div class="stat-value">{{ total_issues }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">Active Organizations</div>
+    <div class="stat-value">{{ org_count }}</div>
+  </div>
+  <div class="card" style="margin-bottom:0;">
+    <div class="stat-label">AI Engine</div>
+    <div class="stat-value" style="font-size:1.15rem; padding-top:8px;">{{ model_name }}</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2 style="font-size:1.1rem; margin-bottom:6px;">CSRF-Protected Quick Code Audit</h2>
+    <p class="muted" style="margin-bottom:14px;">
+      This form is server-rendered via Django Templates and secured by <code>CsrfViewMiddleware</code> using <code>&#123;% csrf_token %&#125;</code>.
+    </p>
+
+    {% if error_message %}
+      <div class="alert alert-error">{{ error_message }}</div>
+    {% endif %}
+
+    {% if created_review %}
+      <div class="alert alert-success">
+        Audit #{{ created_review.id }} saved ({{ created_review.language|upper }}) — {{ created_issues|length }} issue(s) found.
+      </div>
+    {% endif %}
+
+    <form method="post" action="">
+      {% csrf_token %}
+      <label for="language">Language</label>
+      <select id="language" name="language">
+        <option value="python" {% if submitted_language == "python" %}selected{% endif %}>Python</option>
+        <option value="javascript" {% if submitted_language == "javascript" %}selected{% endif %}>JavaScript</option>
+        <option value="typescript" {% if submitted_language == "typescript" %}selected{% endif %}>TypeScript</option>
+        <option value="java" {% if submitted_language == "java" %}selected{% endif %}>Java</option>
+        <option value="go" {% if submitted_language == "go" %}selected{% endif %}>Go</option>
+      </select>
+
+      <label for="code">Source Code Snippet</label>
+      <textarea id="code" name="code" placeholder="Paste code here to test Django Template + CSRF + Gemini Audit...">{{ submitted_code }}</textarea>
+
+      <button type="submit" class="btn btn-primary">Run Server-Side Audit</button>
+    </form>
+
+    {% if created_review %}
+      <div style="margin-top:20px;">
+        <h3 style="font-size:0.95rem; margin-bottom:6px;">AI Summary</h3>
+        <p class="muted">{{ created_review.summary }}</p>
+
+        {% for issue in created_issues %}
+          <div class="issue-item">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="sev sev-{{ issue.severity }}">{{ issue.severity }}</span>
+              <span class="muted">{{ issue.category }} {% if issue.line %}• Line {{ issue.line }}{% endif %}</span>
+            </div>
+            <div style="font-weight:600; margin-bottom:4px;">{{ issue.problem }}</div>
+            <div class="muted">{{ issue.suggested_fix }}</div>
+          </div>
+        {% empty %}
+          <p class="muted" style="margin-top:10px;">No issues detected in this snippet.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:1.1rem; margin-bottom:14px;">Recent Audits (Live ORM Query)</h2>
+    {% if recent_reviews %}
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Source</th>
+            <th>Workspace</th>
+            <th>Issues</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_reviews %}
+            <tr>
+              <td>#{{ r.id }}</td>
+              <td><code>{{ r.source|upper }}</code></td>
+              <td>{% if r.organization %}{{ r.organization.name }}{% else %}Default{% endif %}</td>
+              <td>{{ r.issue_count }}</td>
+              <td class="muted">{{ r.created_at|date:"M d, H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No reviews recorded yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

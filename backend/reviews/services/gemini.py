@@ -9,7 +9,6 @@ from google.genai import types
 
 logger = logging.getLogger(__name__)
 
-# Gemini's schema format uses uppercase type names.
 REVIEW_SCHEMA = {
     "type": "OBJECT",
     "properties": {
@@ -17,7 +16,6 @@ REVIEW_SCHEMA = {
         "issues": {
             "type": "ARRAY",
             "items": {
-                # nullable=True lets Gemini return null when the line is unknown.
                 "line": {"type": "INTEGER", "nullable": True},
                 "severity": {
                     "type": "STRING",
@@ -54,7 +52,6 @@ def _fallback_heuristic_review(code: str, language: str, is_diff: bool = False) 
 
     for idx, line in enumerate(lines, start=1):
         clean = line.strip()
-        # SQL Injection detection
         if re.search(r"SELECT\s+.*\s+FROM\s+.*\+.*['\"]", clean, re.IGNORECASE):
             issues.append({
                 "line": idx,
@@ -65,7 +62,6 @@ def _fallback_heuristic_review(code: str, language: str, is_diff: bool = False) 
                 "suggested_fix": "Use parameterized queries or ORM querysets instead of string concatenation.",
                 "confidence": 92,
             })
-        # Hardcoded credentials
         elif re.search(r"(password|secret|api_key|token)\s*=\s*['\"][a-zA-Z0-9_\-]{8,}['\"]", clean, re.IGNORECASE):
             issues.append({
                 "line": idx,
@@ -76,7 +72,6 @@ def _fallback_heuristic_review(code: str, language: str, is_diff: bool = False) 
                 "suggested_fix": "Store secrets in environment variables or a secret management service.",
                 "confidence": 95,
             })
-        # Unhandled division / ZeroDivisionError
         elif re.search(r"/\s*[a-zA-Z0-9_\[\]]+\b", clean) and "total" in clean.lower():
             issues.append({
                 "line": idx,
@@ -123,7 +118,6 @@ def review_code(code: str, language: str, is_diff: bool = False) -> dict:
             f"{code}"
         )
     else:
-        # Number every line so the model can cite a real line number.
         numbered = "\n".join(
             f"{n}|{line}" for n, line in enumerate(code.split("\n"), start=1)
         )

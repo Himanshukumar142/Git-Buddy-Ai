@@ -7,7 +7,6 @@ export default function LandingPage() {
 
   return (
     <div className="landing-page-root">
-      {/* Landing Navbar */}
       <header className="landing-navbar-wrapper">
         <nav className="landing-navbar glass" aria-label="Landing Navigation">
           <div className="landing-nav-brand">
@@ -67,7 +66,6 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      {/* Hero Section */}
       <section className="landing-hero">
         <div className="landing-badge-pill">
           <span className="pulse-indicator" />
@@ -106,7 +104,6 @@ export default function LandingPage() {
           </button>
         </div>
 
-        {/* Multi-Account & Incognito helper note */}
         <div className="landing-cta-switch-hint">
           <span className="hint-pill">MULTI-USER READY</span>
           <span className="hint-text">
@@ -129,7 +126,6 @@ export default function LandingPage() {
           </div>
         )}
 
-        {/* Social Proof Bar */}
         <div className="landing-proof-bar">
           <div className="proof-item">
             <span className="proof-val">99.4%</span>
@@ -153,7 +149,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Interactive Mockup Preview */}
       <section id="preview" className="landing-preview-section">
         <div className="landing-preview-frame glass">
           <div className="frame-window-bar">
@@ -245,7 +240,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4 Feature Pillars */}
       <section id="features" className="landing-features-section">
         <div className="section-head-center">
           <span className="section-eyebrow">Enterprise Capabilities</span>
@@ -305,7 +299,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 3-Step Workflow */}
       <section id="workflow" className="landing-workflow-section">
         <div className="section-head-center">
           <span className="section-eyebrow">How It Works</span>
@@ -337,7 +330,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Bottom CTA Banner */}
       <section className="landing-bottom-cta glass">
         <div className="cta-content">
           <h2>Ready to Supercharge Your Engineering Workflow?</h2>
@@ -361,7 +353,6 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="landing-footer">
         <p>© 2026 CodeReview AI • Engineered with Django, React, Vite & Google GenAI</p>
       </footer>

@@ -78,7 +78,6 @@ export default function SettingsPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Ignore copy error
     }
   }
 
@@ -106,7 +105,6 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* SECTION 1: 1-Click Repositories Hub */}
       <div className="repo-hub-container glass">
         <div className="repo-hub-header">
           <div>
@@ -255,9 +253,7 @@ export default function SettingsPage() {
         )}
       </div>
 
-      {/* SECTION 2: Manual Webhook & Environment System Settings */}
       <div className="settings-grid">
-        {/* Manual Webhook Configuration Card */}
         <div className="settings-card glass">
           <div className="card-top-row">
             <div className="card-icon-title">
@@ -314,7 +310,6 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* AI & Infrastructure Environment */}
         <div className="settings-card glass">
           <div className="card-top-row">
             <div className="card-icon-title">

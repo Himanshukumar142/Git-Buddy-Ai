@@ -64,8 +64,6 @@ async function request(path, options = {}) {
   return data;
 }
 
-// ─── Reviews & Dashboard ──────────────────────────────────────────────────────
-
 export function createReview(code, language) {
   return request("/reviews/", {
     method: "POST",
@@ -106,8 +104,6 @@ export function chatWithIssueAI(issueId, question, history = []) {
   });
 }
 
-// ─── GitHub Repositories & 1-Click Webhooks ──────────────────────────────────
-
 export function listUserRepos() {
   return request("/repos/");
 }
@@ -118,8 +114,6 @@ export function toggleRepoWebhook(owner, repo, enable, webhook_id = null) {
     body: JSON.stringify({ owner, repo, enable, webhook_id }),
   });
 }
-
-// ─── Authentication & Multi-Tenancy ──────────────────────────────────────────
 
 export function getGitHubAuthUrl() {
   return request("/auth/github/url/");

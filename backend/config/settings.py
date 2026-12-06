@@ -3,17 +3,11 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# ── Windows SSL Fix ──────────────────────────────────────────────────────────
-# On Windows, Python's bundled CA store doesn't include corporate proxy /
-# VPN / antivirus certificates. `truststore` injects the Windows Certificate
-# Store (which already trusts them) into Python's ssl module so that all
-# `requests` / `urllib3` calls to api.github.com succeed without errors.
 try:
     import truststore
     truststore.inject_into_ssl()
 except ImportError:
-    pass  # Non-Windows or truststore not installed — no-op
-# ─────────────────────────────────────────────────────────────────────────────
+    pass
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env", override=True)
@@ -33,12 +27,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
-    # NOTE: CommonMiddleware removed — it redirects POST /webhooks/github → /webhooks/github/
-    # which causes GitHub to lose the request body. URLs are registered both with and without
-    # trailing slash so there is no need for automatic redirects.
+    "django.middleware.csrf.CsrfViewMiddleware",
 ]
 
-# Disable Django's automatic slash-redirect so GitHub webhook POST is never redirected.
 APPEND_SLASH = False
 
 ROOT_URLCONF = "config.urls"
@@ -49,8 +40,18 @@ TEMPLATES = [
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [],
         "APP_DIRS": True,
-        "OPTIONS": {"context_processors": []},
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+            ],
+        },
     }
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "http://localhost:5173",
 ]
 
 db_engine = os.getenv("DB_ENGINE", "sqlite").strip().lower()
@@ -101,11 +102,9 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
-        # GitHub sometimes sends application/x-www-form-urlencoded for older hooks
         "rest_framework.parsers.FormParser",
         "rest_framework.parsers.MultiPartParser",
     ],
-    # Token-based authentication using our Bearer token
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "reviews.auth.TokenAuth",
     ],

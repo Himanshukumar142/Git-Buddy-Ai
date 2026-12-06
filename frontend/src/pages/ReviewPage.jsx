@@ -30,13 +30,13 @@ function sortIssues(issues) {
 }
 
 export default function ReviewPage({ loadedReview, openCount }) {
-  const [mode, setMode] = useState("code"); // "code" | "pr"
+  const [mode, setMode] = useState("code");
   const [code, setCode] = useState("");
   const [language, setLanguage] = useState("Python");
   const [prUrl, setPrUrl] = useState("");
   const [review, setReview] = useState(null);
   const [patches, setPatches] = useState(null);
-  const [status, setStatus] = useState("idle"); // "idle" | "loading" | "error" | "success"
+  const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [activeIssueId, setActiveIssueId] = useState(null);
   const [activeFile, setActiveFile] = useState(null);
@@ -73,12 +73,10 @@ export default function ReviewPage({ loadedReview, openCount }) {
 
   const activeIssue = issues.find((issue) => issue.id === activeIssueId) || null;
 
-  // Stats calculation
   const totalCount = issues.length;
   const highCount = issues.filter((i) => i.severity === "high").length;
   const medLowCount = totalCount - highCount;
 
-  // Group issues by file (for PR mode)
   const fileGroups = useMemo(() => {
     if (!review || review.source !== "pr") return null;
     const groups = {};
@@ -423,7 +421,6 @@ export default function ReviewPage({ loadedReview, openCount }) {
         </section>
       </div>
 
-      {/* AI Interactive Chat Drawer */}
       {chatIssue && (
         <AIChatDrawer
           issue={chatIssue}

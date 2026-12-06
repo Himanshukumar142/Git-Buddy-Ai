@@ -20,18 +20,15 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
 
-  // Initial load: check for OAuth callback or existing session token
   useEffect(() => {
     async function initAuth() {
       setLoading(true);
       setAuthError(null);
 
-      // 1. Check for GitHub OAuth callback query param `?code=...`
       const urlParams = new URLSearchParams(window.location.search);
       const code = urlParams.get("code");
 
       if (code) {
-        // Clean URL to root immediately without page reload
         window.history.replaceState({}, document.title, "/");
         try {
           const authData = await exchangeGitHubCode(code);
@@ -49,7 +46,6 @@ export function AuthProvider({ children }) {
         }
       }
 
-      // 2. Check existing token in localStorage
       const existingToken = getToken();
       if (existingToken) {
         try {
@@ -71,7 +67,6 @@ export function AuthProvider({ children }) {
             setToken(null);
           }
         } catch {
-          // If token expired, clear it
           setToken(null);
         }
       }

@@ -27,12 +27,6 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 
-# ── Windows SSL Fix ──────────────────────────────────────────────────────────
-# On Windows, Python's bundled CA store doesn't include certs injected by
-# corporate proxies / VPNs / antivirus software.
-# Strategy 1: Use truststore (uses Windows Certificate Store) if available.
-# Strategy 2: Fall back to ssl.create_default_context() with load_default_certs()
-#             which also reads from the Windows cert store natively.
 def _build_ssl_context() -> ssl.SSLContext:
     try:
         import truststore
@@ -40,7 +34,6 @@ def _build_ssl_context() -> ssl.SSLContext:
         ctx = ssl.create_default_context()
     except ImportError:
         ctx = ssl.create_default_context()
-        # Load Windows system certificates (works on Python 3.4+ on Windows)
         if hasattr(ctx, "load_default_certs"):
             ctx.load_default_certs()
     return ctx
@@ -56,17 +49,12 @@ def _https_open(req: urllib.request.Request, timeout: int = 15):
     except Exception as e:
         err_msg = str(e)
         if any(needle in err_msg for needle in ("CERTIFICATE_VERIFY_FAILED", "self-signed", "certificate verify failed")):
-            # Fallback for dev environments where antivirus, firewall, or VPN proxy intercepts SSL
             unverified_ctx = ssl._create_unverified_context()
             handler = urllib.request.HTTPSHandler(context=unverified_ctx)
             opener  = urllib.request.build_opener(handler)
             return opener.open(req, timeout=timeout)
         raise
-# ─────────────────────────────────────────────────────────────────────────────
 
-# ═══════════════════════════════════════════════════════════════
-#  CONFIG
-# ═══════════════════════════════════════════════════════════════
 
 BASE_DIR   = Path(__file__).parent
 BACKEND    = BASE_DIR / "backend"
@@ -78,7 +66,7 @@ MANAGE_PY  = BACKEND / "manage.py"
 BACKEND_PORT        = 8000
 FRONTEND_PORT       = 5173
 NGROK_LOCAL_API     = "http://127.0.0.1:4040/api/tunnels"
-NGROK_STARTUP_WAIT  = 5     # seconds
+NGROK_STARTUP_WAIT  = 5
 WEBHOOK_PATH        = "/api/webhooks/github/"
 
 CYAN   = "\033[96m"
@@ -88,9 +76,6 @@ RED    = "\033[91m"
 BOLD   = "\033[1m"
 RESET  = "\033[0m"
 
-# ═══════════════════════════════════════════════════════════════
-#  HELPERS
-# ═══════════════════════════════════════════════════════════════
 
 def c(color, msg): return f"{color}{msg}{RESET}"
 
@@ -135,9 +120,6 @@ def save_env_key(path: Path, key: str, value: str):
         lines.append(f"{key}={value}")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 0 — banner + load config
-# ═══════════════════════════════════════════════════════════════
 
 banner()
 env = load_env(ENV_FILE)
@@ -156,9 +138,6 @@ if GITHUB_WEBHOOK_ID:
 else:
     info("Webhook   : Auto-discovery / auto-create mode")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 1 — find ngrok
-# ═══════════════════════════════════════════════════════════════
 
 def find_ngrok() -> str:
     custom = env.get("NGROK_PATH", "")
@@ -180,9 +159,6 @@ if not ngrok_bin:
           "  Ya NGROK_PATH=C:\\path\\ngrok.exe .env mein set karo.")
 ok(f"ngrok     : {ngrok_bin}")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 2 — kill old ngrok, start fresh
-# ═══════════════════════════════════════════════════════════════
 
 head("ngrok start ho raha hai...")
 subprocess.run(["taskkill", "/F", "/IM", "ngrok.exe"],
@@ -197,9 +173,6 @@ ngrok_proc = subprocess.Popen(
 info(f"ngrok warm-up: {NGROK_STARTUP_WAIT}s...")
 time.sleep(NGROK_STARTUP_WAIT)
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 3 — get public URL
-# ═══════════════════════════════════════════════════════════════
 
 public_url = ""
 for attempt in range(6):
@@ -224,9 +197,6 @@ webhook_url = public_url + WEBHOOK_PATH
 ok(f"Tunnel    : {public_url}")
 ok(f"Webhook   : {webhook_url}")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 4 — update or create GitHub webhook (Self-Healing)
-# ═══════════════════════════════════════════════════════════════
 
 head("GitHub webhook auto-update...")
 
@@ -248,7 +218,6 @@ def update_or_create_webhook(repo: str, hook_id: str, target_url: str, token: st
         "active": True,
     }
 
-    # 1. Try to update existing hook ID if provided
     if hook_id:
         patch_url = f"https://api.github.com/repos/{repo}/hooks/{hook_id}"
         req = urllib.request.Request(
@@ -267,9 +236,7 @@ def update_or_create_webhook(repo: str, hook_id: str, target_url: str, token: st
             if e.code != 404:
                 body = e.read().decode()
                 info(f"Webhook update note ({e.code}): {body[:100]}")
-            # If 404, fall through to auto-discover or create
 
-    # 2. Auto-discover existing webhook on the repo
     info("Searching for existing webhooks on repository...")
     list_url = f"https://api.github.com/repos/{repo}/hooks?per_page=30"
     req_list = urllib.request.Request(list_url, method="GET", headers=headers)
@@ -303,7 +270,6 @@ def update_or_create_webhook(repo: str, hook_id: str, target_url: str, token: st
         except Exception as e:
             info(f"Failed to patch discovered hook: {e}")
 
-    # 3. Create fresh webhook if none found
     info("No matching webhook found on repo — creating a new one...")
     create_url = f"https://api.github.com/repos/{repo}/hooks"
     create_payload = {
@@ -340,9 +306,6 @@ except Exception as e:
 
 save_env_key(ENV_FILE, "CURRENT_TUNNEL_URL", public_url)
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 5 — start Django backend
-# ═══════════════════════════════════════════════════════════════
 
 head("Django backend start ho raha hai...")
 django_proc = subprocess.Popen(
@@ -352,27 +315,19 @@ django_proc = subprocess.Popen(
 time.sleep(2)
 ok(f"Backend   : http://localhost:{BACKEND_PORT}")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 6 — start React frontend
-# ═══════════════════════════════════════════════════════════════
 
 head("React frontend start ho raha hai...")
 
-# Find npm / npx
 npm_cmd = shutil.which("npm") or "npm"
 
 frontend_proc = subprocess.Popen(
     [npm_cmd, "run", "dev"],
     cwd=str(FRONTEND),
-    # Give it its own console window on Windows so logs are visible
     creationflags=subprocess.CREATE_NEW_CONSOLE if os.name == "nt" else 0,
 )
 time.sleep(3)
 ok(f"Frontend  : http://localhost:{FRONTEND_PORT}")
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 7 — ready banner
-# ═══════════════════════════════════════════════════════════════
 
 print()
 print(c(CYAN, "  ╔══════════════════════════════════════════════════════╗"))
@@ -387,9 +342,6 @@ print(c(CYAN, "  ║  Ctrl+C  →  sab band ho jayega                      ║")
 print(c(CYAN, "  ╚══════════════════════════════════════════════════════╝"))
 print()
 
-# ═══════════════════════════════════════════════════════════════
-#  STEP 8 — wait & shutdown
-# ═══════════════════════════════════════════════════════════════
 
 procs = [django_proc, ngrok_proc, frontend_proc]
 
@@ -400,7 +352,6 @@ def shutdown(sig=None, frame=None):
             p.terminate()
         except Exception:
             pass
-    # On Windows, also kill the new console window for frontend
     subprocess.run(["taskkill", "/F", "/IM", "node.exe"],
                    capture_output=True, text=True)
     subprocess.run(["taskkill", "/F", "/IM", "ngrok.exe"],
@@ -411,7 +362,6 @@ def shutdown(sig=None, frame=None):
 signal.signal(signal.SIGINT,  shutdown)
 signal.signal(signal.SIGTERM, shutdown)
 
-# stream Django logs to this terminal
 try:
     django_proc.wait()
 except KeyboardInterrupt:

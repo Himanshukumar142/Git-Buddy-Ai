@@ -53,7 +53,6 @@ export default function CodePanel({
     });
   }, [activeLine]);
 
-  // When review is loaded in PR mode, show the DiffViewer
   if (readOnly && reviewSource === "pr") {
     const currentPatch = (patches && activeFile ? patches[activeFile] : null) ||
       (patches && Object.values(patches)[0]) || "";

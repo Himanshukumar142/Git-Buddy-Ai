@@ -33,13 +33,11 @@ export default function DashboardPage({ onOpenReview, onNavigateToReview }) {
 
   useEffect(() => {
     loadStats();
-    // Live auto-refresh polling every 4 seconds for real-time presentation sync
     const timer = setInterval(async () => {
       try {
         const data = await getDashboardStats();
         setStats(data);
       } catch {
-        // Silent background polling
       }
     }, 4000);
     return () => clearInterval(timer);
@@ -97,7 +95,6 @@ export default function DashboardPage({ onOpenReview, onNavigateToReview }) {
 
   return (
     <div className="dashboard-view">
-      {/* SaaS Header */}
       <div className="dashboard-hero">
         <div>
           <div className="dashboard-pill">
@@ -128,7 +125,6 @@ export default function DashboardPage({ onOpenReview, onNavigateToReview }) {
         </div>
       </div>
 
-      {/* Top Metric Tiles */}
       <div className="kpi-grid">
         <div className="kpi-card glass">
           <div className="kpi-header">
@@ -191,7 +187,6 @@ export default function DashboardPage({ onOpenReview, onNavigateToReview }) {
         </div>
       </div>
 
-      {/* Middle Analytics Grid */}
       <div className="analytics-grid">
         <div className="analytics-card glass">
           <h2 className="card-headline">Vulnerability Categories</h2>
@@ -275,7 +270,6 @@ export default function DashboardPage({ onOpenReview, onNavigateToReview }) {
         </div>
       </div>
 
-      {/* Recent Reviews Table */}
       <div className="recent-audits-card glass">
         <div className="recent-header">
           <div>

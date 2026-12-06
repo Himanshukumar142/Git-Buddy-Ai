@@ -1,5 +1,5 @@
 :root {
-  /* Color Palette */
+  
   --bg-base: #07090f;
   --bg-card: rgba(14, 18, 30, 0.55);
   --bg-card-opaque: rgba(14, 18, 30, 0.95);
@@ -9,29 +9,29 @@
   --shadow-glass: 0 20px 60px rgba(0, 0, 0, 0.45);
   --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  /* Typography Colors */
+  
   --text-main: rgba(255, 255, 255, 0.92);
   --text-muted: rgba(255, 255, 255, 0.62);
   --text-dim: rgba(255, 255, 255, 0.4);
 
-  /* Severity Accents */
+  
   --sev-high: #ff5c70;
   --sev-medium: #ffb547;
   --sev-low: #4ade80;
 
-  /* Theme Accents */
+  
   --accent-violet: #6d5bff;
   --accent-cyan: #1fb6d4;
   --accent-magenta: #d946a8;
 
-  /* Sizing & Spacing */
+  
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
   --radius-pill: 9999px;
   --line-height-code: 23px;
 
-  /* Fonts */
+  
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -82,7 +82,6 @@ button {
   border: 0;
 }
 
-/* Glassmorphism Surface */
 .glass {
   background: var(--bg-card);
   -webkit-backdrop-filter: blur(24px) saturate(150%);
@@ -98,7 +97,6 @@ button {
   }
 }
 
-/* Background Atmosphere */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -174,7 +172,6 @@ button {
   50% { transform: translate3d(20px, -20px, 0) scale(1.08); }
 }
 
-/* App Container */
 .app-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -185,7 +182,6 @@ button {
   gap: 20px;
 }
 
-/* Navbar */
 .navbar-wrapper {
   position: sticky;
   top: 16px;
@@ -318,7 +314,6 @@ button {
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
 }
 
-/* Main Content */
 .main-content {
   flex: 1;
   display: flex;
@@ -335,7 +330,6 @@ button {
   display: none;
 }
 
-/* Hero Section */
 .hero {
   text-align: center;
   padding: 24px 16px 20px;
@@ -392,7 +386,6 @@ button {
 .dot-green { background: var(--sev-low); box-shadow: 0 0 8px var(--sev-low); }
 .dot-cyan { background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
 
-/* Workspace Grid */
 .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
@@ -449,7 +442,6 @@ button {
   color: var(--text-main);
 }
 
-/* Mode Toggle */
 .mode-toggle-group {
   display: flex;
   background: rgba(0, 0, 0, 0.3);
@@ -474,7 +466,6 @@ button {
   color: #ffffff;
 }
 
-/* Buttons */
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -535,7 +526,6 @@ button {
   font-size: 0.84rem;
 }
 
-/* Code Panel Surface */
 .code-panel {
   background: var(--bg-editor);
 }
@@ -629,7 +619,6 @@ textarea:focus {
   color: var(--text-dim);
 }
 
-/* PR Input Box */
 .pr-input-container {
   flex: 1;
   display: flex;
@@ -692,7 +681,6 @@ textarea:focus {
   width: 100%;
 }
 
-/* Diff Viewer */
 .diff-viewer {
   display: flex;
   flex-direction: column;
@@ -776,7 +764,6 @@ textarea:focus {
   box-shadow: inset 3px 0 0 var(--sev-medium);
 }
 
-/* Results Area */
 .results-panel {
   max-height: calc(100vh - 120px);
 }
@@ -787,7 +774,6 @@ textarea:focus {
   padding: 20px;
 }
 
-/* Empty State */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -864,7 +850,6 @@ textarea:focus {
   font-size: 0.88rem;
 }
 
-/* Loading State */
 .loading-state {
   display: flex;
   flex-direction: column;
@@ -929,7 +914,6 @@ textarea:focus {
   100% { background-position: -200% 0; }
 }
 
-/* Error State */
 .error-state {
   display: flex;
   flex-direction: column;
@@ -957,7 +941,6 @@ textarea:focus {
   max-width: 400px;
 }
 
-/* Success State & Result Details */
 .pr-banner {
   display: flex;
   align-items: center;
@@ -1041,7 +1024,6 @@ textarea:focus {
   margin: 0;
 }
 
-/* File Groups for PR Mode */
 .file-groups {
   display: flex;
   flex-direction: column;
@@ -1102,7 +1084,6 @@ textarea:focus {
   gap: 12px;
 }
 
-/* Issue Card */
 .issue-card {
   padding: 16px;
   cursor: pointer;
@@ -1293,7 +1274,6 @@ textarea:focus {
   color: var(--sev-high);
 }
 
-/* History Page */
 .history-section {
   max-width: 860px;
   width: 100%;
@@ -1431,7 +1411,6 @@ textarea:focus {
   padding: 36px 20px;
 }
 
-/* Responsive adjustments */
 @media (max-width: 900px) {
   .app-container {
     padding: 12px 14px 24px;
@@ -1470,7 +1449,6 @@ textarea:focus {
   }
 }
 
-/* Accessibility: prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   .blob, .loading-spinner, .skeleton-line {
     animation: none !important;
@@ -1480,10 +1458,6 @@ textarea:focus {
     transform: none !important;
   }
 }
-
-/* ==========================================================================
-   SaaS Dashboard & Analytics View
-   ========================================================================== */
 
 .dashboard-view {
   display: flex;
@@ -1563,7 +1537,6 @@ textarea:focus {
   gap: 10px;
 }
 
-/* KPI Stat Cards Grid */
 .kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1667,7 +1640,6 @@ textarea:focus {
   color: var(--text-dim);
 }
 
-/* Analytics Grid */
 .analytics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1736,7 +1708,6 @@ textarea:focus {
   transition: width 0.5s ease-out;
 }
 
-/* Stacked Severity Bar */
 .stacked-sev-bar {
   display: flex;
   height: 14px;
@@ -1808,7 +1779,6 @@ textarea:focus {
   border-radius: 4px;
 }
 
-/* Recent Audits Table */
 .recent-audits-card {
   padding: 22px 24px;
   display: flex;
@@ -1950,7 +1920,6 @@ textarea:focus {
   color: var(--text-muted);
 }
 
-/* History Toolbar & Search */
 .history-toolbar {
   display: flex;
   align-items: center;
@@ -2021,7 +1990,6 @@ textarea:focus {
   padding: 0 4px;
 }
 
-/* Settings & Environment View */
 .settings-view {
   display: flex;
   flex-direction: column;
@@ -2220,7 +2188,6 @@ textarea:focus {
   color: var(--text-main);
 }
 
-/* Responsive adjustments for SaaS layouts */
 @media (max-width: 1024px) {
   .kpi-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -2263,10 +2230,6 @@ textarea:focus {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   MULTI-TENANCY & GITHUB OAUTH STYLING
-   ═══════════════════════════════════════════════════════════════════ */
-
 .nav-divider {
   width: 1px;
   height: 24px;
@@ -2274,7 +2237,6 @@ textarea:focus {
   margin: 0 4px;
 }
 
-/* Org Switcher */
 .org-switcher-wrapper {
   position: relative;
 }
@@ -2343,7 +2305,6 @@ textarea:focus {
   transform: rotate(180deg);
 }
 
-/* Dropdown Menu */
 .org-dropdown-menu {
   position: absolute;
   top: calc(100% + 8px);
@@ -2554,7 +2515,6 @@ textarea:focus {
   cursor: pointer;
 }
 
-/* User Profile & Auth Header buttons */
 .auth-actions-group {
   display: flex;
   align-items: center;
@@ -2644,7 +2604,6 @@ textarea:focus {
   background: rgba(239, 68, 68, 0.1);
 }
 
-/* Global Alert Banner */
 .auth-alert-banner {
   display: flex;
   align-items: center;
@@ -2682,10 +2641,6 @@ textarea:focus {
   background: rgba(239, 68, 68, 0.25);
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   AI CHAT DRAWER & ISSUE CARD ACTIONS
-   ═══════════════════════════════════════════════════════════════════ */
-
 .card-bottom-actions {
   display: flex;
   align-items: center;
@@ -2717,7 +2672,6 @@ textarea:focus {
   box-shadow: 0 0 16px rgba(109, 91, 255, 0.35);
 }
 
-/* Chat Drawer Slide-Over */
 .ai-chat-drawer-overlay {
   position: fixed;
   inset: 0;
@@ -2803,7 +2757,6 @@ textarea:focus {
   color: var(--text-main);
 }
 
-/* Chips Bar */
 .chat-chips-bar {
   padding: 10px 18px;
   display: flex;
@@ -2831,7 +2784,6 @@ textarea:focus {
   color: #fff;
 }
 
-/* Chat Messages */
 .chat-messages-container {
   flex: 1;
   overflow-y: auto;
@@ -2898,7 +2850,6 @@ textarea:focus {
   40% { transform: scale(1.2); opacity: 1; }
 }
 
-/* Chat Input Footer */
 .chat-input-footer {
   padding: 14px 18px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -2958,10 +2909,6 @@ textarea:focus {
   text-align: center;
   margin-top: 6px;
 }
-
-/* ═══════════════════════════════════════════════════════════════════
-   1-CLICK REPOSITORY HUB STYLING
-   ═══════════════════════════════════════════════════════════════════ */
 
 .repo-hub-container {
   margin-bottom: 24px;
@@ -3248,10 +3195,6 @@ textarea:focus {
   cursor: pointer;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   PROFESSIONAL SAAS LANDING PAGE STYLING
-   ═══════════════════════════════════════════════════════════════════ */
-
 .landing-page-root {
   min-height: 100vh;
   width: 100%;
@@ -3260,7 +3203,6 @@ textarea:focus {
   z-index: 1;
 }
 
-/* Landing Navbar */
 .landing-navbar-wrapper {
   position: sticky;
   top: 0;
@@ -3358,7 +3300,6 @@ textarea:focus {
   box-shadow: 0 6px 22px rgba(109, 91, 255, 0.5);
 }
 
-/* Hero Section */
 .landing-hero {
   max-width: 960px;
   margin: 40px auto 60px auto;
@@ -3511,7 +3452,6 @@ textarea:focus {
   margin: 0 auto 24px auto;
 }
 
-/* Proof Bar */
 .landing-proof-bar {
   display: flex;
   align-items: center;
@@ -3552,7 +3492,6 @@ textarea:focus {
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Preview Section */
 .landing-preview-section {
   max-width: 1080px;
   margin: 0 auto 90px auto;
@@ -3733,7 +3672,6 @@ textarea:focus {
   color: #94a3b8;
 }
 
-/* Features Section */
 .landing-features-section {
   max-width: 1180px;
   margin: 0 auto 90px auto;
@@ -3821,7 +3759,6 @@ textarea:focus {
   margin: 0;
 }
 
-/* Workflow Section */
 .landing-workflow-section {
   max-width: 1080px;
   margin: 0 auto 90px auto;
@@ -3873,7 +3810,6 @@ textarea:focus {
   user-select: none;
 }
 
-/* Bottom CTA Banner */
 .landing-bottom-cta {
   max-width: 1080px;
   margin: 0 auto 60px auto;
@@ -3905,7 +3841,6 @@ textarea:focus {
   flex-wrap: wrap;
 }
 
-/* Landing Footer */
 .landing-footer {
   text-align: center;
   padding: 30px 24px;
@@ -3928,7 +3863,4 @@ textarea:focus {
     transform: rotate(90deg);
   }
 }
-
-
-
 

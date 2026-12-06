@@ -46,7 +46,6 @@ export default function IssueCard({ issue, selected, onSelect, onFeedback, onOpe
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // Ignore clipboard write failures
     }
   }
 

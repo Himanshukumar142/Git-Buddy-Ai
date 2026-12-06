@@ -39,7 +39,6 @@ def resolve_tenant(request):
     org_id_header = request.headers.get("X-Organization-Id") or request.query_params.get("org_id")
 
     if user and user.is_authenticated:
-        # If user explicitly requested an org
         if org_id_header:
             try:
                 membership = OrganizationMember.objects.select_related("organization").get(
@@ -47,9 +46,8 @@ def resolve_tenant(request):
                 )
                 return membership.organization
             except OrganizationMember.DoesNotExist:
-                pass  # Fall through to default user org
+                pass
 
-        # User's primary org membership
         first_membership = (
             OrganizationMember.objects.filter(user=user)
             .select_related("organization")
@@ -58,7 +56,6 @@ def resolve_tenant(request):
         if first_membership:
             return first_membership.organization
 
-        # If user has no org yet, create one for them
         org_name = f"{user.username}'s Team"
         base_slug = slugify(user.username) or "team"
         slug = base_slug
@@ -73,7 +70,6 @@ def resolve_tenant(request):
         )
         return org
 
-    # Anonymous / fallback
     if org_id_header:
         org = Organization.objects.filter(id=org_id_header).first()
         if org:

@@ -27,7 +27,6 @@ class UserProfile(models.Model):
     def __str__(self):
         return f"{self.user.username} ({self.github_username or 'Local'})"
 
-
 class OrganizationMember(models.Model):
     ROLE_OWNER = "owner"
     ROLE_ADMIN = "admin"

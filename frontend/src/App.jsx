@@ -9,7 +9,7 @@ import ReviewPage from "./pages/ReviewPage";
 import SettingsPage from "./pages/SettingsPage";
 
 export default function App() {
-  const [tab, setTab] = useState("dashboard"); // "dashboard" | "review" | "history" | "settings"
+  const [tab, setTab] = useState("dashboard");
   const [loadedReview, setLoadedReview] = useState(null);
   const [openCount, setOpenCount] = useState(0);
 
@@ -47,7 +47,6 @@ export default function App() {
     );
   }
 
-  // If user is not authenticated, show professional SaaS Landing Page
   if (!user) {
     return (
       <>
@@ -67,7 +66,6 @@ export default function App() {
     <>
       <Background />
       <div className="app-container">
-        {/* Global Auth Alert Banner if needed */}
         {authError && (
           <div className="auth-alert-banner">
             <div className="auth-alert-content">
@@ -98,7 +96,6 @@ export default function App() {
           </div>
         )}
 
-        {/* SaaS Top Navigation Bar */}
         <header className="navbar-wrapper">
           <nav className="navbar glass" aria-label="Main Navigation">
             <div className="nav-left">
@@ -132,7 +129,6 @@ export default function App() {
                 <span className="brand-name">CodeReview AI</span>
               </button>
 
-              {/* Multi-Tenant Organization Switcher */}
               <div className="nav-divider" />
               <OrgSwitcher />
             </div>
@@ -238,7 +234,6 @@ export default function App() {
             </div>
 
             <div className="nav-right">
-              {/* GitHub OAuth & User Profile Section */}
               {user ? (
                 <div className="user-profile-menu">
                   {userAvatar && (
@@ -315,7 +310,6 @@ export default function App() {
           </nav>
         </header>
 
-        {/* View Routing - re-renders when activeOrg changes */}
         <main className="main-content" key={activeOrg?.id || "default"}>
           {tab === "dashboard" && (
             <DashboardPage

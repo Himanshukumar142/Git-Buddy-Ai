@@ -9,7 +9,6 @@ export default function OrgSwitcher() {
   const [createLoading, setCreateLoading] = useState(false);
   const dropdownRef = useRef(null);
 
-  // Close dropdown on click outside
   useEffect(() => {
     function handleClickOutside(event) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -31,7 +30,6 @@ export default function OrgSwitcher() {
       setIsCreating(false);
       setIsOpen(false);
     } catch {
-      // Error handled in AuthContext
     } finally {
       setCreateLoading(false);
     }

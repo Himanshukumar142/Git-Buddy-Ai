@@ -71,7 +71,6 @@ export default function AIChatDrawer({ issue, onClose }) {
   return (
     <aside className="ai-chat-drawer-overlay" onClick={onClose}>
       <div className="ai-chat-drawer glass" onClick={(e) => e.stopPropagation()}>
-        {/* Drawer Header */}
         <header className="chat-drawer-header">
           <div className="chat-drawer-title-group">
             <div className="chat-ai-badge">
@@ -93,7 +92,6 @@ export default function AIChatDrawer({ issue, onClose }) {
           </button>
         </header>
 
-        {/* Quick Suggestion Chips */}
         <div className="chat-chips-bar">
           {promptChips.map((chip, idx) => (
             <button
@@ -108,7 +106,6 @@ export default function AIChatDrawer({ issue, onClose }) {
           ))}
         </div>
 
-        {/* Messages Stream */}
         <div className="chat-messages-container">
           {messages.map((m, idx) => (
             <div key={idx} className={`chat-message-row ${m.role === "user" ? "is-user" : "is-ai"}`}>
@@ -131,7 +128,6 @@ export default function AIChatDrawer({ issue, onClose }) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Bar */}
         <footer className="chat-input-footer">
           <form
             onSubmit={(e) => {

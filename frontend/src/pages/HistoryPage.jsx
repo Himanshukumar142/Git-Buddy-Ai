@@ -19,7 +19,7 @@ export default function HistoryPage({ onOpen }) {
   const [error, setError] = useState("");
   const [openingId, setOpeningId] = useState(null);
   const [search, setSearch] = useState("");
-  const [filterSource, setFilterSource] = useState("all"); // "all" | "pr" | "code"
+  const [filterSource, setFilterSource] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +44,6 @@ export default function HistoryPage({ onOpen }) {
     }
 
     load(true);
-    // Background polling every 4 seconds so newly webhook-reviewed PRs appear in real time
     const timer = setInterval(() => {
       load(false);
     }, 4000);
@@ -93,7 +92,6 @@ export default function HistoryPage({ onOpen }) {
         </div>
       </div>
 
-      {/* SaaS Filter & Search Toolbar */}
       <div className="history-toolbar glass">
         <div className="history-filter-tabs">
           <button

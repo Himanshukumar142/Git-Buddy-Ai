@@ -7,8 +7,9 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from django.contrib.auth.models import User
 from django.db.models import Count
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils.text import slugify
+from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -94,11 +95,6 @@ def clean_issue(raw, total_lines):
     }
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-#  AUTH & MULTI-TENANCY VIEWS
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
 class GitHubAuthUrlView(APIView):
     """
     Returns the GitHub OAuth authorize URL for front-end redirect.
@@ -149,7 +145,6 @@ class GitHubOAuthCallbackView(APIView):
                 status=500,
             )
 
-        # Exchange code for GitHub access token
         token_url = "https://github.com/login/oauth/access_token"
         headers = {"Accept": "application/json"}
         token_data = {
@@ -172,7 +167,6 @@ class GitHubOAuthCallbackView(APIView):
             err_desc = token_json.get("error_description") or token_json.get("error", "OAuth failed")
             return Response({"error": f"GitHub OAuth rejected: {err_desc}"}, status=400)
 
-        # Fetch GitHub User details
         user_headers = {
             "Authorization": f"Bearer {access_token}",
             "Accept": "application/vnd.github+json",
@@ -192,7 +186,6 @@ class GitHubOAuthCallbackView(APIView):
         name = gh_user.get("name") or username
         avatar_url = gh_user.get("avatar_url") or ""
 
-        # Find or create User
         profile = UserProfile.objects.filter(github_id=github_id).first()
         if profile:
             user = profile.user
@@ -215,7 +208,6 @@ class GitHubOAuthCallbackView(APIView):
                 },
             )
 
-        # Ensure user has a default organization
         org_membership = OrganizationMember.objects.filter(user=user).first()
         if not org_membership:
             org_name = f"{username}'s Team"
@@ -272,7 +264,6 @@ class DemoLoginView(APIView):
             },
         )
 
-        # Default Workspace
         membership = OrganizationMember.objects.filter(user=user).first()
         if not membership:
             org_name = f"{requested_user.capitalize()}'s Workspace"
@@ -378,11 +369,6 @@ class OrganizationListCreateView(APIView):
         return Response(
             OrganizationSerializer(org, context={"user": user}).data, status=201
         )
-
-
-# ═══════════════════════════════════════════════════════════════════════════════
-#  REVIEWS & DASHBOARD (MULTI-TENANT FILTERED)
-# ═══════════════════════════════════════════════════════════════════════════════
 
 
 class ReviewListCreateView(APIView):
@@ -646,7 +632,6 @@ class GitHubWebhookView(APIView):
             )
             return Response({"error": "Malformed pull request payload."}, status=400)
 
-        # Match repository owner to registered user profile & organization
         matched_user = User.objects.filter(username__iexact=owner).first()
         matched_profile = None
         if not matched_user:
@@ -814,11 +799,6 @@ class DashboardStatsView(APIView):
         return Response(data)
 
 
-# ═══════════════════════════════════════════════════════════════════════════════
-#  AI CHAT ASSISTANT & REPO WEBHOOK MANAGEMENT
-# ═══════════════════════════════════════════════════════════════════════════════
-
-
 class IssueAIChatView(APIView):
     """
     Interactive Q&A assistant for explaining an issue, recommending fixes,
@@ -980,7 +960,6 @@ class GitHubWebhookToggleView(APIView):
 
         webhook_url = get_current_webhook_url(request)
 
-        # DISABLE webhook
         if not enable:
             if not hook_id:
                 try:
@@ -1016,7 +995,6 @@ class GitHubWebhookToggleView(APIView):
                 {"status": "disabled", "message": "Webhook already inactive."}
             )
 
-        # ENABLE webhook
         try:
             check_resp = _safe_github_request(
                 "GET",
@@ -1091,4 +1069,69 @@ class GitHubWebhookToggleView(APIView):
         except Exception as exc:
             logger.exception("Failed to create webhook: %s", exc)
             return Response({"error": f"Failed to create webhook: {str(exc)}"}, status=502)
+
+
+@ensure_csrf_cookie
+def server_portal_view(request):
+    """Server-rendered Django Template portal with CSRF-protected quick audit form."""
+    error_message = ""
+    created_review = None
+    created_issues = []
+    submitted_code = ""
+    submitted_language = "python"
+
+    if request.method == "POST":
+        submitted_code = request.POST.get("code", "")
+        submitted_language = request.POST.get("language", "python").strip() or "python"
+
+        if not submitted_code.strip():
+            error_message = "Code snippet cannot be empty."
+        elif len(submitted_code) > MAX_CODE_LENGTH:
+            error_message = "Code must be at most 15,000 characters."
+        else:
+            try:
+                result = review_code(submitted_code, submitted_language)
+                tenant = Organization.objects.first()
+                if not tenant:
+                    tenant = Organization.objects.create(
+                        name="Personal Workspace", slug="personal-workspace"
+                    )
+
+                total_lines = len(submitted_code.splitlines()) or 1
+                created_review = Review.objects.create(
+                    organization=tenant,
+                    code=submitted_code,
+                    language=submitted_language[:30],
+                    summary=result["summary"].strip(),
+                    source=Review.SOURCE_CODE,
+                )
+                for raw_issue in result.get("issues", []):
+                    cleaned = clean_issue(raw_issue, total_lines)
+                    if cleaned is None:
+                        continue
+                    issue_obj = Issue.objects.create(review=created_review, **cleaned)
+                    created_issues.append(issue_obj)
+            except Exception as exc:
+                logger.exception("Portal audit failed: %s", exc)
+                error_message = f"AI review failed: {exc}"
+
+    recent_reviews = (
+        Review.objects.select_related("organization")
+        .annotate(issue_count=Count("issues"))
+        .order_by("-created_at")[:8]
+    )
+
+    context = {
+        "total_reviews": Review.objects.count(),
+        "total_issues": Issue.objects.count(),
+        "org_count": Organization.objects.count(),
+        "model_name": os.getenv("GEMINI_MODEL", "gemini-3.5-flash"),
+        "recent_reviews": recent_reviews,
+        "error_message": error_message,
+        "created_review": created_review,
+        "created_issues": created_issues,
+        "submitted_code": submitted_code,
+        "submitted_language": submitted_language,
+    }
+    return render(request, "reviews/portal.html", context)
 

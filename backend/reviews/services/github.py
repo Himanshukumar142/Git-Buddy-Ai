@@ -5,18 +5,13 @@ import ssl
 import requests
 import urllib3
 
-# Suppress InsecureRequestWarning when fallback is triggered for dev environments
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
-# ── Windows SSL Fix ──────────────────────────────────────────────────────────
-# Inject Windows Certificate Store so that corporate proxies / VPNs /
-# antivirus tools with self-signed certs don't block api.github.com calls.
 try:
     import truststore
     truststore.inject_into_ssl()
 except ImportError:
     pass
-# ─────────────────────────────────────────────────────────────────────────────
 
 
 def _safe_github_request(method: str, url: str, **kwargs) -> requests.Response:
@@ -79,7 +74,7 @@ SKIP_FILENAMES = frozenset(
 
 MAX_FILES = 8
 MAX_PATCH_CHARS = 8_000
-MAX_LINE_LENGTH = 500  # lines longer than this suggest minified content
+MAX_LINE_LENGTH = 500
 
 
 def fetch_pr_files(pr_url: str, token: str | None = None) -> list[dict]:
@@ -106,7 +101,6 @@ def fetch_pr_files(pr_url: str, token: str | None = None) -> list[dict]:
     if effective_token:
         headers["Authorization"] = f"Bearer {effective_token}"
 
-    # Collect raw files from the GitHub API (paginate up to 60 raw entries).
     raw_files: list[dict] = []
     for page in (1, 2):
         resp = _safe_github_request(
@@ -138,7 +132,7 @@ def fetch_pr_files(pr_url: str, token: str | None = None) -> list[dict]:
         patch: str = f.get("patch") or ""
 
         if not patch:
-            continue  # binary file or diff too large (GitHub omits the patch field)
+            continue
 
         if os.path.basename(filename) in SKIP_FILENAMES:
             continue
@@ -150,7 +144,6 @@ def fetch_pr_files(pr_url: str, token: str | None = None) -> list[dict]:
         if ext.lower() in SKIP_EXTENSIONS:
             continue
 
-        # Skip likely-minified content (any single line is unreasonably long).
         if any(len(line) > MAX_LINE_LENGTH for line in patch.splitlines()):
             continue
 

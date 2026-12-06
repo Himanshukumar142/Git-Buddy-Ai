@@ -47,7 +47,6 @@ export default function DiffViewer({ filename, patch, activeLine }) {
 
           if (line.startsWith("@@")) {
             lineType = "hunk";
-            // Extract starting line number of new file hunk: @@ -a,b +c,d @@
             const match = line.match(/\+(\d+)/);
             if (match) {
               newLineCounter = parseInt(match[1], 10) - 1;
